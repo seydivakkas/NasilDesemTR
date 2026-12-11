@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <link rel="icon" href="data:,">
+  <title>NasılDesem — Türkçe Sosyal İletişim Motoru</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20233a;
+      --muted: #777b91;
+      --line: #e9eaf1;
+      --paper: #fff;
+      --canvas: #f6f7fb;
+      --purple: #6d5ce8;
+      --purple-soft: #f0edff;
+      --green: #2b9b75;
+      --green-soft: #e9f7f1;
+      --orange: #e29a42;
+      --shadow: 0 10px 30px rgba(34, 37, 74, .055);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 23px 15px 20px; background: #fff; border-right: 1px solid var(--line); }
+    .brand { display: flex; gap: 11px; align-items: center; padding: 0 9px 22px; }
+    .brand-mark { display: grid; place-items: center; width: 37px; height: 37px; color: white; font-size: 18px; font-weight: 800; border-radius: 12px; background: linear-gradient(145deg, #8978ff, #5946d8); box-shadow: 0 5px 13px #7664e84a; }
+    .brand-name { font-size: 16px; font-weight: 750; letter-spacing: -.4px; }
+    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .nav-label { margin: 17px 9px 8px; color: #a0a2b3; font-size: 10px; font-weight: 750; letter-spacing: 1.1px; text-transform: uppercase; }
+    .nav-item { width: 100%; display: flex; gap: 11px; align-items: center; padding: 9px 10px; margin: 2px 0; color: #62667b; text-align: left; border: 0; border-radius: 9px; background: transparent; font-size: 12px; transition: .15s ease; }
+    .nav-item:hover { color: var(--ink); background: #f7f7fb; }
+    .nav-item.active { color: var(--purple); background: var(--purple-soft); font-weight: 650; }
+    .nav-icon { display: inline-grid; place-items: center; width: 17px; font-size: 15px; }
+    .nav-number { margin-left: auto; color: #a2a4b5; font-size: 10px; }
+    .sidebar-bottom { margin: 25px 3px 0; padding: 13px 12px; border: 1px solid var(--line); border-radius: 12px; }
+    .model-status { display: flex; gap: 8px; align-items: center; font-size: 11px; font-weight: 650; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #e0a13d; box-shadow: 0 0 0 3px #fff3df; }
+    .sidebar-note { margin: 7px 0 0 16px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .main { min-width: 0; }
+    .topbar { height: 66px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.82); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb strong { color: var(--ink); font-weight: 650; }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .icon-button { width: 34px; height: 34px; color: #686c81; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    .avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #6858dc; background: #eeebff; font-size: 11px; font-weight: 750; }
+    .content { max-width: 1600px; margin: 0 auto; padding: 30px 32px 48px; }
+    .eyebrow { color: var(--purple); font-size: 10px; font-weight: 750; letter-spacing: 1.25px; text-transform: uppercase; }
+    h1 { margin: 7px 0 6px; font-size: clamp(24px, 3vw, 31px); letter-spacing: -1.05px; }
+    h2 { margin: 0; font-size: 15px; letter-spacing: -.2px; }
+    h3 { margin: 0; font-size: 13px; }
+    .subtitle { margin: 0; color: var(--muted); line-height: 1.6; }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+    .button { display: inline-flex; gap: 7px; align-items: center; justify-content: center; padding: 9px 13px; color: #55596e; border: 1px solid var(--line); border-radius: 9px; background: white; font-size: 11px; font-weight: 650; transition: .15s ease; }
+    .button:hover { border-color: #c9c4fa; color: var(--purple); }
+    .button.primary { color: white; border-color: var(--purple); background: var(--purple); box-shadow: 0 4px 11px #6d5ce833; }
+    .button.primary:hover { background: #5b4bd2; }
+    .button.soft { color: var(--purple); border-color: #e7e2ff; background: var(--purple-soft); }
+    .button.small { padding: 7px 10px; font-size: 10px; }
+    .card { min-width: 0; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); box-shadow: var(--shadow); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 17px 13px; }
+    .card-body { padding: 0 17px 17px; }
+    .label { display: block; margin-bottom: 7px; color: #55596e; font-size: 11px; font-weight: 650; }
+    .field, select, textarea { width: 100%; color: var(--ink); border: 1px solid #e6e7ef; border-radius: 8px; outline: none; background: #fff; }
+    .field, select { height: 37px; padding: 0 10px; font-size: 11px; }
+    textarea { min-height: 125px; resize: vertical; padding: 11px; line-height: 1.55; font-size: 12px; }
+    .field:focus, select:focus, textarea:focus { border-color: #a99df7; box-shadow: 0 0 0 3px #6d5ce81a; }
+    .hint { margin-top: 6px; color: #999bad; font-size: 10px; line-height: 1.5; }
+    .row { display: flex; gap: 9px; align-items: center; }
+    .stack { display: grid; gap: 16px; }
+    .studio-grid { display: grid; grid-template-columns: minmax(220px, .92fr) minmax(330px, 1.25fr) minmax(235px, .9fr); gap: 15px; align-items: start; }
+    .studio-grid .card-head { padding: 14px 14px 11px; }
+    .studio-grid .card-body { padding: 0 14px 14px; }
+    .step-tag { color: #a0a2b3; font-size: 9px; letter-spacing: .8px; font-weight: 750; }
+    .control-group { margin: 0 0 15px; }
+    .range-line { display: flex; justify-content: space-between; gap: 8px; margin: 14px 0 7px; color: #565a70; font-size: 10px; }
+    input[type="range"] { width: 100%; accent-color: var(--purple); }
+    .range-labels { display: flex; justify-content: space-between; color: #a1a3b2; font-size: 9px; }
+    .skills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill { padding: 6px 8px; color: #696d82; border: 1px solid #e9eaf1; border-radius: 7px; background: white; font-size: 9px; }
+    .skill.selected { color: var(--purple); border-color: #ded8ff; background: var(--purple-soft); }
+    .generated-box { padding: 14px; color: #30334b; border: 1px solid #e9e5ff; border-radius: 10px; background: linear-gradient(135deg, #fbfaff, #fff); font-size: 13px; line-height: 1.75; }
+    .output-meta { display: flex; gap: 7px; align-items: center; margin-bottom: 10px; color: #75798e; font-size: 9px; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 20px; color: #586174; background: #f1f2f7; font-size: 9px; font-weight: 650; white-space: nowrap; }
+    .pill.green { color: #247a5e; background: var(--green-soft); }
+    .pill.purple { color: var(--purple); background: var(--purple-soft); }
+    .output-actions { display: flex; gap: 7px; align-items: center; margin-top: 12px; }
+    .alt-list { display: grid; gap: 7px; margin-top: 15px; }
+    .alt-item { display: flex; gap: 9px; align-items: flex-start; padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    .alt-num { display: grid; place-items: center; flex: 0 0 20px; height: 20px; color: var(--purple); border-radius: 6px; background: var(--purple-soft); font-size: 9px; font-weight: 750; }
+    .alt-text { flex: 1; color: #5a5e73; font-size: 10px; line-height: 1.55; }
+    .alt-use { align-self: center; padding: 4px 6px; color: var(--purple); border: 0; border-radius: 5px; background: var(--purple-soft); font-size: 9px; }
+    .diff { display: flex; gap: 8px; align-items: flex-start; padding: 10px 0 0; color: #73778b; font-size: 10px; line-height: 1.5; }
+    .diff-mark { color: var(--green); font-weight: 800; }
+    .sav-list { display: grid; gap: 13px; }
+    .radar-layout { display: grid; grid-template-columns: minmax(190px, .8fr) minmax(210px, 1fr); gap: 16px; align-items: center; }
+    .sav-radar { display: block; width: min(100%, 250px); margin: 0 auto; overflow: visible; }
+    .sav-control { display: block; width: 100%; margin: 0 0 5px; accent-color: var(--purple); }
+    .sav-top { display: flex; justify-content: space-between; margin-bottom: 6px; color: #565a70; font-size: 10px; }
+    .sav-top strong { color: var(--purple); font-size: 10px; }
+    .meter { height: 5px; overflow: hidden; border-radius: 8px; background: #eff0f5; }
+    .meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8b7bff, #6251dc); }
+    .section-divider { height: 1px; margin: 15px 0; background: var(--line); }
+    .mini-profile { display: flex; gap: 9px; align-items: center; padding: 10px; border-radius: 9px; background: #f8f8fc; }
+    .mini-avatar { display: grid; place-items: center; width: 29px; height: 29px; color: #b16a3d; border-radius: 9px; background: #fff0e4; font-size: 12px; }
+    .mini-profile strong { display: block; font-size: 10px; }
+    .mini-profile span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .home-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(250px, .85fr); gap: 16px; }
+    .welcome { position: relative; overflow: hidden; min-height: 218px; padding: 27px; color: white; border-radius: 15px; background: radial-gradient(circle at 87% 14%, #a69aff 0, transparent 26%), linear-gradient(120deg, #5142c5, #7665ec 68%, #9487ff); box-shadow: 0 12px 30px #6e5de82e; }
+    .welcome::after { position: absolute; right: 7%; bottom: -72px; width: 210px; height: 210px; border: 1px solid #ffffff2b; border-radius: 50%; content: ""; box-shadow: 0 0 0 22px #ffffff0d, 0 0 0 45px #ffffff0a; }
+    .welcome .eyebrow { color: #dedaff; }
+    .welcome h1 { position: relative; z-index: 1; margin: 9px 0; font-size: 29px; }
+    .welcome p { position: relative; z-index: 1; max-width: 435px; margin: 0; color: #e7e3ff; font-size: 12px; line-height: 1.7; }
+    .welcome .button { position: relative; z-index: 1; margin-top: 20px; color: #5546ca; border: 0; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+    .stat-card { padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+    .stat-card span { color: var(--muted); font-size: 10px; }
+    .stat-card strong { display: block; margin-top: 7px; font-size: 21px; letter-spacing: -.5px; }
+    .stat-card small { margin-left: 5px; color: var(--green); font-size: 9px; font-weight: 650; }
+    .recent-row { display: grid; grid-template-columns: 32px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f5; }
+    .recent-row:last-child { border-bottom: 0; }
+    .recent-icon { display: grid; place-items: center; width: 31px; height: 31px; color: var(--purple); border-radius: 9px; background: var(--purple-soft); }
+    .recent-row strong { display: block; overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .recent-row small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .recent-row time { color: #a0a2b1; font-size: 9px; white-space: nowrap; }
+    .quick-card { display: grid; gap: 10px; padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .quick-card .button { justify-content: flex-start; padding: 11px; text-align: left; }
+    .quick-card .button .quick-arrow { margin-left: auto; color: #9c9eac; }
+    .model-card { padding: 17px; border: 1px solid #f2e7d4; border-radius: 12px; background: #fffcf6; }
+    .model-card p { margin: 8px 0 13px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .screen-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .info-card { padding: 17px; }
+    .info-card p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 15px; }
+    .metric { padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: #fcfcfe; }
+    .metric strong { display: block; color: var(--ink); font-size: 17px; }
+    .metric span { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 10px; }
+    th { padding: 10px; color: #85889c; text-align: left; font-weight: 650; background: #fafafd; }
+    td { padding: 11px 10px; color: #565a6f; border-top: 1px solid #f0f0f5; }
+    .screen-tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+    .screen-tabs button { padding: 7px 10px; color: #75798d; border: 1px solid var(--line); border-radius: 7px; background: white; font-size: 10px; }
+    .screen-tabs button.active { color: var(--purple); border-color: #ded8ff; background: var(--purple-soft); }
+    .notice { display: flex; gap: 9px; align-items: flex-start; padding: 11px; color: #786137; border: 1px solid #f3e8d2; border-radius: 9px; background: #fffaf0; font-size: 10px; line-height: 1.55; }
+    .empty-note { padding: 22px; color: var(--muted); text-align: center; font-size: 11px; border: 1px dashed #dedfe8; border-radius: 10px; background: #fcfcfe; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 5; padding: 11px 15px; color: white; border-radius: 9px; background: #282a41; box-shadow: var(--shadow); font-size: 11px; opacity: 0; transform: translateY(8px); transition: .2s ease; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 1100px) {
+      .shell { grid-template-columns: 210px minmax(0,1fr); }
+      .studio-grid { grid-template-columns: minmax(210px, .9fr) minmax(290px, 1.1fr); }
+      .studio-grid > :last-child { grid-column: 1 / -1; }
+      .studio-grid > :last-child .sav-list { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 760px) {
+      .shell { display: block; }
+      .sidebar { position: relative; z-index: 3; width: 100%; height: auto; padding: 12px 15px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 0 4px 10px; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .sidebar nav { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+      .nav-item { width: auto; flex: 0 0 auto; padding: 8px; }
+      .nav-number { display: none; }
+      .topbar { height: 52px; padding: 0 17px; }
+      .content { padding: 22px 16px 36px; }
+      .studio-grid, .home-grid { grid-template-columns: 1fr; }
+      .studio-grid > :last-child { grid-column: auto; }
+      .studio-grid > :last-child .sav-list { grid-template-columns: 1fr; }
+      .radar-layout { grid-template-columns: minmax(0, 1fr); }
+      .page-heading { align-items: flex-start; }
+    }
+    @media (max-width: 500px) {
+      .screen-grid { grid-template-columns: 1fr; }
+      .stats { gap: 7px; }
+      .stat-card { padding: 10px; }
+      .stat-card strong { font-size: 18px; }
+      .welcome { padding: 21px; }
+      .page-heading .button { flex: 0 0 auto; }
+      .studio-grid { gap: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div><div class="brand-name">NasılDesem</div><div class="brand-sub">Türkçe Sosyal İletişim Motoru</div></div>
+      </div>
+      <nav aria-label="Ana menü">
+        <div class="nav-label">Studio</div>
+        <button class="nav-item active" data-screen="home"><span class="nav-icon">⌂</span>Ana Sayfa</button>
+        <button class="nav-item" data-screen="studio"><span class="nav-icon">✳</span>İletişim Stüdyosu</button>
+        <button class="nav-item" data-screen="profiles"><span class="nav-icon">♙</span>Sosyal İlişki Profilleri</button>
+        <button class="nav-item" data-screen="sav"><span class="nav-icon">◉</span>SAV-8 Kontrol Merkezi</button>
+        <button class="nav-item" data-screen="meaning"><span class="nav-icon">◇</span>Anlam Koruma Merkezi</button>
+        <button class="nav-item" data-screen="culture"><span class="nav-icon">❝</span>Türkçe Kültürel İfadeler</button>
+        <div class="nav-label">NasılDesem Lab</div>
+        <button class="nav-item" data-screen="models"><span class="nav-icon">◈</span>Model Yönetimi</button>
+        <button class="nav-item" data-screen="data"><span class="nav-icon">▤</span>Veri Seti Fabrikası</button>
+        <button class="nav-item" data-screen="quality"><span class="nav-icon">⌕</span>Veri Kalite Laboratuvarı</button>
+        <button class="nav-item" data-screen="calibration"><span class="nav-icon">⌁</span>SAV-8 Kalibrasyon Laboratuvarı</button>
+        <button class="nav-item" data-screen="training"><span class="nav-icon">⟳</span>LoRA Eğitim Stüdyosu</button>
+        <button class="nav-item" data-screen="benchmark"><span class="nav-icon">▥</span>Deney ve Benchmark Merkezi</button>
+        <button class="nav-item" data-screen="evaluation"><span class="nav-icon">☷</span>İnsan Değerlendirmesi</button>
+        <button class="nav-item" data-screen="reports"><span class="nav-icon">▧</span>Bilimsel Rapor Merkezi</button>
+        <button class="nav-item" data-screen="system"><span class="nav-icon">⚙</span>Sistem ve Orkestrasyon</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="model-status"><span class="status-dot"></span>Yerel model hazır değil</div>
+        <div class="sidebar-note">Demo modu · Çıktılar örnek olarak üretilir.</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb"><span>NasılDesem</span><span style="padding:0 7px;color:#c3c4cf">/</span><strong id="breadcrumb">Ana Sayfa</strong></div>
+        <div class="top-actions"><button class="icon-button" aria-label="Bildirimler">♧</button><div class="avatar" aria-label="Kullanıcı profili">ND</div></div>
+      </header>
+      <div class="content" id="app"></div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const screens = {
+      home: { title: "Ana Sayfa", section: "NasılDesem Studio" },
+      studio: { title: "İletişim Stüdyosu", section: "NasılDesem Studio" },
+      profiles: { title: "Sosyal İlişki Profilleri", section: "NasılDesem Studio" },
+      sav: { title: "SAV-8 Kontrol Merkezi", section: "NasılDesem Studio" },
+      meaning: { title: "Anlam Koruma Merkezi", section: "NasılDesem Studio" },
+      culture: { title: "Türkçe Kültürel İfadeler", section: "NasılDesem Studio" },
+      models: { title: "Model Yönetimi", section: "NasılDesem Lab" },
+      data: { title: "Veri Seti Fabrikası", section: "NasılDesem Lab" },
+      quality: { title: "Veri Kalite Laboratuvarı", section: "NasılDesem Lab" },
+      calibration: { title: "SAV-8 Kalibrasyon Laboratuvarı", section: "NasılDesem Lab" },
+      training: { title: "LoRA Eğitim Stüdyosu", section: "NasılDesem Lab" },
+      benchmark: { title: "Deney ve Benchmark Merkezi", section: "NasılDesem Lab" },
+      evaluation: { title: "İnsan Değerlendirmesi", section: "NasılDesem Lab" },
+      reports: { title: "Bilimsel Rapor Merkezi", section: "NasılDesem Lab" },
+      system: { title: "Sistem ve Orkestrasyon", section: "NasılDesem Lab" }
+    };
+    const app = document.getElementById("app");
+    const esc = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
+    let activeSkill = "Nazik ifade";
+    let activeProfile = "İş arkadaşım";
+    let lastInput = "";
+
+    function heading(title, description, action = "") {
+      return `<div class="page-heading"><div><div class="eyebrow">${screens[currentScreen].section}</div><h1>${title}</h1><p class="subtitle">${description}</p></div>${action}</div>`;
+    }
+    function card(title, body, extra = "") {
+      return `<section class="card"><div class="card-head"><h2>${title}</h2>${extra}</div><div class="card-body">${body}</div></section>`;
+    }
+    const savDimensions = [
+      ["Nezaket", 82], ["Saygı", 91], ["Empati", 76], ["Özerklik", 70],
+      ["Açıklık", 88], ["Samimiyet", 72], ["Uygunluk", 85], ["Doğallık", 79]
+    ];
+    let savValues = savDimensions.map(([, value]) => value);
+    const recipientProfiles = [
+      ["İş arkadaşım", "İş · Eşit güç · Orta mesafe", "♙"],
+      ["Yöneticim", "İş · Daha düşük güç · Resmî", "♧"],
+      ["Ekip arkadaşım", "İş · Eşit güç · Orta mesafe", "♙"],
+      ["Doğrudan raporum", "İş · Daha yüksek güç · Yakın", "▤"],
+      ["Proje liderim", "İş · Değişken güç · Orta mesafe", "✳"],
+      ["Müşterim", "İş · Hizmet ilişkisi · Resmî", "◇"],
+      ["Tedarikçim", "İş · Karşılıklı ilişki · Resmî", "▧"],
+      ["İş görüşmesi yaptığım kişi", "İş · Değişken güç · Resmî", "♧"],
+      ["Yakın arkadaşım", "Özel · Eşit güç · Yakın", "♡"],
+      ["Arkadaşım", "Sosyal · Eşit güç · Orta mesafe", "♡"],
+      ["Yeni tanıştığım biri", "Sosyal · Eşit güç · Uzak", "✳"],
+      ["Partnerim", "Özel · Eşit güç · Yakın", "♡"],
+      ["Ailemden biri", "Aile · Değişken güç · Yakın", "⌂"],
+      ["Ebeveynim", "Aile · Daha düşük güç · Yakın", "⌂"],
+      ["Çocuğum", "Aile · Daha yüksek güç · Yakın", "⌂"],
+      ["Öğretmenim", "Eğitim · Daha düşük güç · Resmî", "▤"],
+      ["Öğrencim", "Eğitim · Daha yüksek güç · Orta mesafe", "▤"],
+      ["Komşum", "Sosyal · Eşit güç · Orta mesafe", "⌂"],
+      ["Hizmet sağlayıcı", "Hizmet · Karşılıklı ilişki · Resmî", "◇"],
+      ["Resmî kurum yetkilisi", "Kamu · Değişken güç · Resmî", "▧"]
+    ];
+    function savRows() {
+      return `<div class="sav-list">${savDimensions.map(([name], index) => `<div><div class="sav-top"><span>${name}</span><strong>${savValues[index]}</strong></div><div class="meter"><span style="width:${savValues[index]}%"></span></div></div>`).join("")}</div>`;
+    }
+    function radarSvg() {
+      const center = 110, radius = 76;
+      const position = (index, scale) => {
+        const angle = -Math.PI / 2 + index * Math.PI * 2 / savDimensions.length;
+        return `${(center + Math.cos(angle) * radius * scale).toFixed(1)},${(center + Math.sin(angle) * radius * scale).toFixed(1)}`;
+      };
+      const grid = [0.25, 0.5, 0.75, 1].map(scale => `<polygon points="${savDimensions.map((_, i) => position(i, scale)).join(" ")}" fill="none" stroke="#e9eaf1" stroke-width="1"/>`).join("");
+      const axes = savDimensions.map((_, i) => {
+        const [x, y] = position(i, 1).split(",");
+        return `<line x1="${center}" y1="${center}" x2="${x}" y2="${y}" stroke="#e9eaf1"/>`;
+      }).join("");
+      const values = savDimensions.map((_, i) => position(i, savValues[i] / 100)).join(" ");
+      const labels = savDimensions.map(([name], i) => {
+        const point = position(i, 1.28).split(",");
+        return `<text x="${point[0]}" y="${point[1]}" text-anchor="middle" dominant-baseline="middle" fill="#777b91" font-size="9">${name}</text>`;
+      }).join("");
+      return `<svg class="sav-radar" viewBox="0 0 220 220" role="img" aria-label="Sekiz SAV-8 boyutunun örnek radar grafiği">${grid}${axes}<polygon id="radar-values" points="${values}" fill="#8b7bff35" stroke="#6d5ce8" stroke-width="2"/>${labels}</svg>`;
+    }
+    function home() {
+      return `<div class="home-grid">
+        <div>
+          <section class="welcome"><div class="eyebrow">NASILDESEM STUDIO</div><h1>Aynı düşünce.<br>Bin farklı söyleyiş.</h1><p>Ne demek istediğini yaz. İlişkine ve bağlama uygun, doğal Türkçe bir ifade bulmana yardımcı olalım.</p><button class="button" data-go="studio">✳ &nbsp;İletişim oluşturmaya başla <span>→</span></button></section>
+          <div class="stats">
+            <div class="stat-card"><span>Bu hafta oluşturulan</span><strong>12 <small>↗ 3</small></strong></div>
+            <div class="stat-card"><span>Kayıtlı profil</span><strong>8 <small>aktif</small></strong></div>
+            <div class="stat-card"><span>Anlam koruma</span><strong>%94 <small>↗ 2%</small></strong></div>
+          </div>
+          ${card("Son çalışmalar", `<div class="recent-row"><div class="recent-icon">✳</div><div><strong>Proje teslim tarihi hakkında</strong><small>İş arkadaşım · Nazik ifade</small></div><time>Bugün</time></div><div class="recent-row"><div class="recent-icon">✳</div><div><strong>Toplantı saatini değiştirme</strong><small>Yöneticim · Profesyonel</small></div><time>Dün</time></div><div class="recent-row"><div class="recent-icon">✳</div><div><strong>Hafta sonu planına yanıt</strong><small>Yakın arkadaşım · Samimi</small></div><time>2 gün önce</time></div>`, `<button class="button small" data-go="studio">Yeni oluştur +</button>`)}
+        </div>
+        <div class="stack">
+          ${card("Hızlı başlangıç", `<div class="quick-card"><button class="button" data-go="studio"><span>✍</span><span>Bir düşüncemi ifade et</span><span class="quick-arrow">→</span></button><button class="button" data-go="profiles"><span>♙</span><span>İlişki profillerimi düzenle</span><span class="quick-arrow">→</span></button><button class="button" data-go="sav"><span>◉</span><span>SAV-8 boyutlarını keşfet</span><span class="quick-arrow">→</span></button></div>`)}
+          <section class="model-card"><div class="row"><span class="status-dot"></span><strong style="font-size:11px">Yerel model durumu</strong></div><p>Henüz yerel bir model yapılandırılmadı. Şimdilik örnek demo çıktıları görüntüleniyor.</p><button class="button small" data-go="models">Model yönetimine git →</button></section>
+          ${card("Bugünün ipucu", `<p class="subtitle" style="font-size:11px;line-height:1.65">Bir ricada bulunurken, karşı tarafa seçim alanı tanımak mesajını daha işbirlikçi hissettirebilir.</p><div style="margin-top:11px;padding:10px;border-radius:8px;background:#f8f7ff;color:#6153c9;font-size:10px">“Müsait olduğunda birlikte gözden geçirebilir miyiz?”</div>`)}
+        </div>
+      </div>`;
+    }
+    function studio() {
+      const skills = ["Nazik ifade","Empati","Sınır koyma","Geri bildirim","Rica etme","Özür dileme","İkna","Teşekkür","Anlaşmazlık","Duygu paylaşımı","Profesyonel ton","Samimi ton","Talepte bulunma","Hayır deme","Uzlaşma","Takdir etme","Beklenti belirleme","Gerilim azaltma","Fikir sunma","Bilgi isteme"];
+      const message = lastInput ? makeMessage(lastInput) : "Bir düşünce yazdığında, burada anlamını koruyan ve seçtiğin ilişkiye uyarlanan bir öneri göreceksin.";
+      const variants = lastInput ? makeVariants(lastInput) : ["“Müsait olduğunda bu konuyu birlikte değerlendirebilir miyiz?”","“Bu konuda senin fikrini almak isterim; ne zaman uygun olursun?”","“Uygun olduğunda bunu konuşmak için kısa bir zaman ayırabilir miyiz?”"];
+      return `${heading("İletişim Stüdyosu", "Düşünceni, muhatabını ve bağlamı seç; sana uygun bir söyleyiş oluştur.", `<button class="button" data-go="home">← Ana sayfa</button>`)}
+        <div class="studio-grid">
+          <section class="card"><div class="card-head"><h2>Düşünceni anlat</h2><span class="step-tag">01 / GİRDİ</span></div><div class="card-body">
+            <div class="control-group"><label class="label" for="thought">Ham düşünce</label><textarea id="thought" placeholder="Örneğin: Raporu bugün göndermeni istiyorum ama baskı yapmak istemiyorum.">${esc(lastInput)}</textarea><div class="hint">Aklından geçtiği gibi yaz. Kusursuz cümle kurmana gerek yok.</div></div>
+            <div class="control-group"><label class="label" for="recipient">Muhatap</label><select id="recipient">${recipientProfiles.map(([name]) => `<option>${esc(name)}</option>`).join("")}</select></div>
+            <div class="control-group"><span class="label">İletişim becerisi</span><div class="skills">${skills.map(skill => `<button class="skill ${skill === activeSkill ? "selected" : ""}" data-skill="${esc(skill)}">${esc(skill)}</button>`).join("")}</div></div>
+            <div class="control-group"><label class="label" for="context">Konuşma bağlamı</label><select id="context"><option>İş mesajı</option><option>E-posta</option><option>Yüz yüze konuşma</option><option>Günlük sohbet</option><option>Gergin bir konuşma</option></select></div>
+            <button class="button primary" style="width:100%" data-action="generate">✳ &nbsp;Mesaj öner</button>
+          </div></section>
+          <div class="stack">
+            <section class="card"><div class="card-head"><h2>Üretilen mesaj</h2><span class="pill green">Örnek çıktı</span></div><div class="card-body">
+              <div class="output-meta"><span class="pill purple">${esc(activeSkill)}</span><span>·</span><span>${esc(activeProfile)}</span><span>·</span><span>Demo önerisi</span></div>
+              <div class="generated-box" id="generated">${esc(message)}</div>
+              <div class="output-actions"><button class="button primary small" data-action="copy">▢ &nbsp;Kopyala</button><button class="button small" data-action="generate">↻ &nbsp;Yeniden üret</button><button class="button small" data-action="save">♡ &nbsp;Kaydet</button></div>
+              <div class="diff"><span class="diff-mark">↗</span><span><strong>Önce / sonra:</strong> Talep doğrudan iletildi; zamanlama karşı tarafa bırakılarak baskı hissi azaltıldı.</span></div>
+            </div></section>
+            <section class="card"><div class="card-head"><h2>Alternatif söyleyişler</h2><span class="pill">3 aday</span></div><div class="card-body"><div class="alt-list">${variants.map((variant, index) => `<div class="alt-item"><span class="alt-num">${index + 1}</span><span class="alt-text">${esc(variant)}</span><button class="alt-use" data-variant="${esc(variant)}">Kullan</button></div>`).join("")}</div></div></section>
+          </div>
+          <div class="stack">
+            <section class="card"><div class="card-head"><h2>SAV-8 ayarları</h2><button class="button small soft" data-go="sav">Tümünü gör →</button></div><div class="card-body">
+              <div class="range-line"><span>Genel sosyal ton</span><strong id="tone-value">Dengeli</strong></div><input type="range" min="0" max="100" value="60" id="tone-range" aria-label="Genel sosyal ton"><div class="range-labels"><span>Doğrudan</span><span>Yumuşak</span></div>
+              <div class="section-divider"></div>${savRows().replaceAll("class=\"sav-list\"", "class=\"sav-list\"")}
+              <div class="section-divider"></div><div class="mini-profile"><div class="mini-avatar">♙</div><div><strong id="profile-label">İş arkadaşım</strong><span>Sen dili · Eşit güç · Orta mesafe</span></div><button class="button small" style="margin-left:auto" data-go="profiles">Düzenle</button></div>
+            </div></section>
+          </div>
+        </div>`;
+    }
+    function makeMessage(text) {
+      const cleaned = text.trim().replace(/[.!?]+$/, "");
+      if (!cleaned) return "Düşünceni yaz; sana uygun bir ifade bulalım.";
+      const lower = cleaned.toLocaleLowerCase("tr");
+      if (lower.includes("rapor")) return "Müsait olduğunda raporu bugün içinde paylaşman mümkün olur mu? Yetiştirebilirsen çok işime yarar; bir engel varsa birlikte değerlendirebiliriz.";
+      if (lower.includes("isteme") || lower.includes("istemiyorum")) return `Bu konuda ${cleaned.charAt(0).toLocaleLowerCase("tr") + cleaned.slice(1)}. Uygun olduğunda birlikte konuşabilir miyiz?`;
+      return `Bunu nazikçe paylaşmak istiyorum: “${cleaned}.” Senin için de uygunsa, bu konuyu birlikte değerlendirebilir miyiz?`;
+    }
+    function makeVariants(text) {
+      const message = makeMessage(text);
+      if (!lastInput) return ["“Müsait olduğunda bu konuyu birlikte değerlendirebilir miyiz?”","“Bu konuda senin fikrini almak isterim; ne zaman uygun olursun?”","“Uygun olduğunda bunu konuşmak için kısa bir zaman ayırabilir miyiz?”"];
+      return [
+        message,
+        "“Uygun olduğunda bu konuyu birlikte gözden geçirebilir miyiz? Senin için ne zaman rahat olur?”",
+        "“Bu konuyu paylaşmak istedim. Müsait olduğunda üzerine konuşmaya açığım.”"
+      ];
+    }
+    function profileScreen() {
+      return `${heading("Sosyal İlişki Profilleri","Muhatabınla ilişkinin dil tercihini, sosyal mesafesini ve güç dengesini belirle.",`<button class="button primary" data-action="profile-add">＋ Yeni profil</button>`)}
+        <div class="notice" style="margin-bottom:15px">ℹ️ &nbsp;Profiller cihazındaki demo arayüzünde görüntülenir. Henüz kalıcı kayıt yapılmıyor.</div>
+        <div class="screen-grid">${recipientProfiles.map(([name, detail, icon]) => `<section class="card info-card"><div class="row"><div class="recent-icon">${icon}</div><div style="flex:1"><h3>${esc(name)}</h3><p>${esc(detail)}</p></div><button class="button small" data-action="profile-edit">Düzenle</button></div><div class="section-divider"></div><div class="row"><span class="pill">Hitap: Sen / Siz</span><span class="pill">Mesafe: Orta</span></div></section>`).join("")}
+        ${card("İlişki ayarları", `<div class="screen-grid"><div><label class="label">Varsayılan hitap</label><select><option>Sen</option><option>Siz</option><option>Bağlama göre</option></select></div><div><label class="label">Güç asimetrisi</label><select><option>Dengeli</option><option>Muhatap daha yetkili</option><option>Ben daha yetkiliyim</option></select></div><div><label class="label">Sosyal mesafe</label><input class="field" type="range" min="0" max="100" value="50"></div><div><label class="label">İletişim biçimi</label><select><option>Bağlama göre</option><option>Resmî</option><option>Samimi</option></select></div></div>`, `<span class="pill purple">20 hazır profil</span>`)}</div>`;
+    }
+    function savScreen() {
+      const dimensions = ["Nezaket","Saygı","Empati","Özerklik","Açıklık","Samimiyet","Uygunluk","Doğallık"];
+      return `${heading("SAV-8 Kontrol Merkezi","Sosyal Anlam Vektörü, bir mesajın sekiz sosyal boyutunu birlikte görmene yardımcı olur.",`<button class="button" data-action="sav-reset">↻ Varsayılana dön</button>`)}
+        <div class="screen-grid"><section class="card"><div class="card-head"><h2>Sosyal anlam profili</h2><span class="pill green">Örnek analiz</span></div><div class="card-body"><p class="subtitle" style="font-size:11px;margin-bottom:12px">İletişim Stüdyosu'ndaki ton ayarları ve ilişki profili bu boyutları etkiler.</p><div class="radar-layout">${radarSvg()}<div class="sav-list">${savDimensions.map(([name], index) => `<div><div class="sav-top"><label for="sav-${index}">${name}</label><strong id="sav-value-${index}">${savValues[index]}</strong></div><input id="sav-${index}" class="sav-control" data-index="${index}" type="range" min="0" max="100" value="${savValues[index]}" aria-label="${name}"><div class="meter"><span id="sav-meter-${index}" style="width:${savValues[index]}%"></span></div></div>`).join("")}</div></div><div class="section-divider"></div><div class="notice">Bu değerler demo görselleştirmesidir; kalibre edilmiş model ölçümü değildir.</div></div></section>
+        <div class="stack">${card("Boyutların kısa açıklaması", dimensions.map((name,i) => `<div class="recent-row"><div class="alt-num">${i+1}</div><div><strong>${name}</strong><small>${["İfadenin incelik ve yumuşaklık düzeyi","Muhatabın değerini ve konumunu gözetme","Karşı tarafın koşullarını fark etme","Muhataba seçim ve karar alanı bırakma","Mesajın anlaşılır ve açık olması","İlişkide sıcaklık ve yakınlık","Bağlama ve ilişkiye uygunluk","Türkçede akıcı ve doğal duyulma"][i]}</small></div></div>`).join(""))}
+        ${card("Alternatif söyleyişler", `<div class="alt-list"><div class="alt-item"><span class="alt-num">A</span><span class="alt-text">Daha doğrudan · Açıklık ↑ · Nezaket ↘</span><button class="alt-use" data-go="studio">Dene</button></div><div class="alt-item"><span class="alt-num">B</span><span class="alt-text">Daha yumuşak · Nezaket ↑ · Özerklik ↑</span><button class="alt-use" data-go="studio">Dene</button></div></div>`)}</div></div>`;
+    }
+    const labContent = {
+      meaning: {
+        description: "Anlamı koruyarak adayları karşılaştır; üç kapılı denetimle uygun olmayan çıktıları ele.",
+        cards: [["Best-of-4 adayları","Dört adayın niyet, ana bilgi ve konuşma amacına göre karşılaştırılması."],["Üç kapılı denetim","Niyet koruma · Bilgi koruma · Sosyal uygunluk. Her kapı geçilmeden aday sunulmaz."],["Başarısızlık nedenleri","Eksik bilgi, aşırı yumuşatma, yeni iddia ekleme ve uygunsuz hitap için inceleme alanı."]],
+        metrics: [["4","Aday sayısı"],["3","Denetim kapısı"],["Demo","Değerlendirme durumu"]]
+      },
+      culture: {
+        description: "Kalıp sözleri, kullanım bağlamları ve Türkçedeki sosyal anlam farklarıyla keşfet.",
+        cards: [["Rica ifadeleri","“Mümkünse”, “uygun olduğunda”, “zahmet olmazsa” — bağlama göre incelik dereceleri."],["Gönül alma","“Yanlış anlaşıldıysam kusura bakma” — onarım ve özür bağlamında."],["Sınır koyma","“Şu an buna zaman ayıramayacağım” — nazik, açık ve suçluluk yüklemeyen ifade."],["Bağlam notu","Kalıp ifadeler her ilişkide aynı etkiyi yaratmaz. Yakınlık, bölgesel kullanım ve bağlamı gözet."]],
+        metrics: [["24","Örnek ifade"],["6","İfade grubu"],["Demo","Kütüphane durumu"]]
+      },
+      models: {
+        description: "BİLGE, Kumru, Qwen ve TabiBERT adaylarını lisans, tokenizer ve donanım uyumluluğuyla yönet.",
+        cards: [["BİLGE","Türkçe odaklı dil modeli · Bağlantı ve lisans doğrulaması gerekli."],["Kumru","Çok dilli / Türkçe destekli model · Model kartı ve kullanım koşullarını incele."],["Qwen","Çok dilli model ailesi · Seçilen sürümün lisans koşullarını kontrol et."],["TabiBERT & tokenizer","Türkçe anlama ve tokenizasyon bileşenleri · GPU belleği ve biçim uyumluluğu henüz ölçülmedi."]],
+        metrics: [["0","Yapılandırılmış model"],["—","GPU durumu"],["Yerel","Çalışma hedefi"]]
+      },
+      data: {
+        description: "500 iletişim niyeti ve 20 ilişki profili için denetlenebilir örnek veri üretim akışını düzenle.",
+        cards: [["Niyet kataloğu","Rica, geri bildirim, sınır koyma, özür ve diğer iletişim amaçlarını kapsayan 500 niyet hedefi."],["Profil matrisi","20 muhatap profili; hitap tercihi, güç asimetrisi ve sosyal mesafe alanları."],["Yerel öğretmen","Harici servis varsayımı olmadan, yapılandırılabilir yerel öğretmen model."],["Örnek üretimi","GBNF kısıtlı biçim, kaynak düşünce, aday ifade ve denetim metadatası."]],
+        metrics: [["500","Niyet hedefi"],["20","Profil hedefi"],["0","Üretilmiş demo veri"]]
+      },
+      quality: {
+        description: "Dört kadranlı ayrım, veri sızıntısı, tekrar ve çeşitlilik kontrollerini izle.",
+        cards: [["Dört kadranlı ayrım","Eğitim, doğrulama, test ve insan değerlendirmesi için birbirinden ayrılmış kümeler."],["Veri sızıntısı","Aynı niyetin veya yakın paraprazların bölümler arasında geçişini kontrol et."],["Tekrar analizi","Tam eşleşme ve benzer örnek taraması için kalite kontrol adımları."],["Çeşitlilik","Profil, niyet, ton ve ifade biçimi dağılımlarını karşılaştır."]],
+        metrics: [["4","Veri bölümü"],["0","Analiz edilmiş örnek"],["Bekliyor","Tarama durumu"]]
+      },
+      calibration: {
+        description: "SAV-8 boyutları için BWS, EFA, CFA, VIF, ICC ve korelasyon analizlerini planla.",
+        cards: [["BWS","En iyi/en kötü ölçekleme ile boyut önemini karşılaştır."],["EFA & CFA","Keşfedici ve doğrulayıcı faktör analizlerini ayrı örneklemlerde değerlendir."],["VIF & korelasyon","Çoklu doğrusal bağlantıyı ve boyutlar arası ilişkileri incele."],["ICC","Değerlendiriciler arası uyum için sınıf içi korelasyon planı."]],
+        metrics: [["8","Hedef boyut"],["0","Değerlendirme yanıtı"],["Bekliyor","Kalibrasyon"]]
+      },
+      training: {
+        description: "BF16 LoRA, B4a/B4b, ORPO ve checkpoint adımlarını eğitim koşusu öncesi yapılandır.",
+        cards: [["Eğitim yöntemi","BF16 LoRA yapılandırması ve bellek gereksinimleri; donanım uygunluğu doğrulanmalı."],["Deney kolları","B4a / B4b karşılaştırması ve ORPO tercih optimizasyonu için ayrı yapılandırma."],["Checkpoint","Adım, doğrulama metriği ve saklama politikası belirleme."],["Güvenli başlatma","Bu prototip eğitim başlatmaz; önce veri, model lisansı ve GPU yapılandırmasını doğrula."]],
+        metrics: [["—","GPU belleği"],["0","Checkpoint"],["Hazır değil","Eğitim durumu"]]
+      },
+      benchmark: {
+        description: "B0–B5+, R-Ext, ablasyon ve dilsel regresyon testleri için deneyleri karşılaştır.",
+        cards: [["Temel deneyler","B0–B5+ koşullarını, veri ve model sürümleriyle izlenebilir tut."],["R-Ext","Harici / dağılım dışı değerlendirme seti için ayrı sonuç alanı."],["Ablasyon","SAV-8, profil ve anlam koruma bileşenlerinin katkısını karşılaştır."],["Dilsel regresyon","Türkçe akıcılık, ek uyumu, hitap ve noktalama kontrolleri."]],
+        metrics: [["B0–B5+","Deney planı"],["R-Ext","Dış değerlendirme"],["0","Çalıştırılmış test"]]
+      },
+      evaluation: {
+        description: "Körleştirilmiş A/B karşılaştırmaları ve değerlendirici uyumunu planla.",
+        cards: [["Kör değerlendirme","Aday etiketleri gizlenir; sıra etkisini azaltmak için sunum sırası dengelenir."],["Değerlendirme ölçütleri","Anlam korunumu, doğallık, sosyal uygunluk ve tercih edilebilirlik."],["Değerlendirici uyumu","Kappa / ICC gibi uyum ölçümleri, tasarıma uygun biçimde raporlanır."],["Etik ve katılım","Gönüllü katılım, bilgilendirilmiş onam ve veri minimizasyonu gerekir."]],
+        metrics: [["0","Değerlendirici"],["A/B","Karşılaştırma"],["Taslak","Çalışma durumu"]]
+      },
+      reports: {
+        description: "Bootstrap, Wilcoxon, Holm düzeltmesi, tablolar ve makale çıktıları için raporlama merkezi.",
+        cards: [["Belirsizlik","Bootstrap güven aralıkları ve yeniden örnekleme ayarları."],["Karşılaştırma","Eşleştirilmiş tasarıma uygun Wilcoxon testi ve etki büyüklüğü."],["Çoklu test","Holm düzeltmesi ve önceden belirlenmiş hipotez ailesi."],["Çıktılar","Sonuç tabloları, yöntem notları ve makale taslağı için dışa aktarma planı."]],
+        metrics: [["—","Bootstrap örneği"],["—","Test sonucu"],["0","Oluşturulmuş rapor"]]
+      },
+      system: {
+        description: "M00–M15 bağımlılıklarını, iş kuyruğunu, hata kayıtlarını ve dağıtım durumunu görün.",
+        cards: [["Bağımlılıklar","M00–M15 modül grafiği ve çalıştırma önkoşulları."],["İş kuyruğu","Planlanmış, çalışan ve tamamlanan işler için durum görünümü."],["Hata kayıtları","Zaman damgası, bileşen ve yeniden üretim bilgisi içeren kayıtlar."],["Dağıtım","Yerel çalışma ve paketleme adımlarının kontrol listesi."]],
+        metrics: [["M00–M15","Modül aralığı"],["0","Kuyruktaki iş"],["Yerel demo","Dağıtım"]]
+      }
+    };
+    function genericScreen(key) {
+      const data = labContent[key];
+      const table = key === "models" ? `<div class="card" style="margin-top:14px"><div class="card-head"><h2>Model uyumluluk özeti</h2><span class="pill">Doğrulama bekliyor</span></div><div class="card-body table-wrap"><table><thead><tr><th>Model ailesi</th><th>Türkçe desteği</th><th>Lisans</th><th>GPU uyumu</th><th>Durum</th></tr></thead><tbody><tr><td>BİLGE</td><td>İncelenecek</td><td>Doğrulanacak</td><td>Ölçülmedi</td><td>Planlandı</td></tr><tr><td>Kumru</td><td>İncelenecek</td><td>Doğrulanacak</td><td>Ölçülmedi</td><td>Planlandı</td></tr><tr><td>Qwen</td><td>İncelenecek</td><td>Sürüme bağlı</td><td>Ölçülmedi</td><td>Planlandı</td></tr><tr><td>TabiBERT</td><td>Türkçe odaklı</td><td>Doğrulanacak</td><td>Ölçülmedi</td><td>Planlandı</td></tr></tbody></table></div></div>` : "";
+      return `${heading(screens[key].title, data.description, `<button class="button" data-action="export">↗ Dışa aktar</button>`)}
+        <div class="screen-tabs"><button class="active">Genel bakış</button><button>Yapılandırma</button><button>Geçmiş</button></div>
+        <div class="notice" style="margin-bottom:14px">ℹ️ &nbsp;Bu alan arayüz prototipidir. Hesaplama, veri üretimi ve eğitim işleri henüz çalıştırılmaz.</div>
+        <div class="screen-grid">${data.cards.map(([title, text]) => `<section class="card info-card"><div class="row"><span class="pill purple">${title.split(" ")[0]}</span></div><h3 style="margin-top:12px">${title}</h3><p>${text}</p></section>`).join("")}</div>
+        <div class="metric-grid">${data.metrics.map(([value, label]) => `<div class="metric"><strong>${value}</strong><span>${label}</span></div>`).join("")}</div>${table}`;
+    }
+    function render(key) {
+      currentScreen = screens[key] ? key : "home";
+      document.getElementById("breadcrumb").textContent = screens[currentScreen].title;
+      document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.screen === currentScreen));
+      app.innerHTML = ({
+        home, studio, profiles: profileScreen, sav: savScreen
+      }[currentScreen] || (() => genericScreen(currentScreen)))();
+      if (currentScreen === "studio") {
+        const recipient = document.getElementById("recipient");
+        recipient.value = activeProfile;
+        recipient.addEventListener("change", () => { activeProfile = recipient.value; document.getElementById("profile-label").textContent = activeProfile; });
+        const range = document.getElementById("tone-range");
+        range.addEventListener("input", () => {
+          document.getElementById("tone-value").textContent = range.value < 35 ? "Doğrudan" : range.value > 70 ? "Yumuşak" : "Dengeli";
+        });
+      }
+      if (currentScreen === "sav") {
+        app.querySelectorAll(".sav-control").forEach(control => control.addEventListener("input", () => {
+          const index = Number(control.dataset.index);
+          const value = Number(control.value);
+          savValues[index] = value;
+          document.getElementById(`sav-value-${index}`).textContent = value;
+          document.getElementById(`sav-meter-${index}`).style.width = `${value}%`;
+          const center = 110, radius = 76;
+          const points = savDimensions.map((_, pointIndex) => {
+            const angle = -Math.PI / 2 + pointIndex * Math.PI * 2 / savDimensions.length;
+            return `${(center + Math.cos(angle) * radius * savValues[pointIndex] / 100).toFixed(1)},${(center + Math.sin(angle) * radius * savValues[pointIndex] / 100).toFixed(1)}`;
+          });
+          document.getElementById("radar-values").setAttribute("points", points.join(" "));
+        }));
+      }
+    }
+    let currentScreen = "home";
+    function notify(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(notify.timeout);
+      notify.timeout = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+    function generate() {
+      const input = document.getElementById("thought");
+      if (!input || !input.value.trim()) { notify("Önce düşünceni yaz."); input?.focus(); return; }
+      lastInput = input.value.trim();
+      activeProfile = document.getElementById("recipient").value;
+      render("studio");
+      notify("Demo mesaj önerisi oluşturuldu.");
+    }
+    document.addEventListener("click", async event => {
+      const nav = event.target.closest("[data-screen]");
+      if (nav) { render(nav.dataset.screen); return; }
+      const go = event.target.closest("[data-go]");
+      if (go) { render(go.dataset.go); return; }
+      const skill = event.target.closest("[data-skill]");
+      if (skill) { activeSkill = skill.dataset.skill; render("studio"); return; }
+      const variant = event.target.closest("[data-variant]");
+      if (variant) { document.getElementById("generated").textContent = variant.dataset.variant; notify("Alternatif mesaj seçildi."); return; }
+      const action = event.target.closest("[data-action]")?.dataset.action;
+      if (!action) return;
+      if (action === "generate") generate();
+      if (action === "copy") {
+        const message = document.getElementById("generated")?.textContent || "";
+        try { await navigator.clipboard.writeText(message); notify("Mesaj panoya kopyalandı."); }
+        catch { notify("Kopyalama için tarayıcı izni gerekli."); }
+      }
+      if (action === "save") notify("Kaydetme özelliği demo modunda kullanılamıyor.");
+      if (action === "profile-add") notify("Profil ekleme demo modunda kullanılamıyor.");
+      if (action === "profile-edit") notify("Profil düzenleme demo modunda kullanılamıyor.");
+      if (action === "export") notify("Dışa aktarma demo modunda kullanılamıyor.");
+      if (action === "sav-reset") {
+        savValues = savDimensions.map(([, value]) => value);
+        render("sav");
+        notify("SAV-8 görünümü örnek değerlere döndürüldü.");
+      }
+    });
+    render("home");
+  </script>
+</body>
+</html>
